@@ -75,9 +75,11 @@ BOX_LIGHT, BOX_HEAVY = 150, 300
 BOX_DOUBLE = 150     # centre-to-centre half-distance of double box lines
 UNIFORM = "@‰‱™℠"   # too intricate to squeeze sideways only
 FULL_RULES = "_‾‗"   # rules that run edge to edge so repeats join
-VERSION = "1.701"
+VERSION = "1.702"
 STEM, STEM_MAX = 178, 260    # vertical stem of the lowercase; most a stroke can measure
 M_STEM, M_DROP, M_SB = 0, 0, 0   # Bold only: stems of m, how far its arches grow down, side space
+Y_JOIN, Y_STEM, Y_ARM = 0, 0, 0   # Bold only: Y: height where the arms meet the stem, stem, weight off each arm
+U_DROP, U_NOTCH = 0, 0   # Bold only: u: weight off the bottom curve, how much higher its notch is cut
 SIDES = {}           # Bold only: side space of single wide letters, so MM WW ww stay apart
 ARROW_STROKE = 68    # half stroke of the electric arrow (⌁)
 
@@ -88,7 +90,8 @@ BOLD = dict(STEM=298, STEM_MAX=420, BAR=225, HEAD=200, FOOT_I=390, FOOT_R=320,
             LIGHT=0.80, LIGHT_WIDE=0.77, DEEP_MIN=0.52, SB_MIN=14, SB_POWER=4, PAIR=0.70, PAIR_GAP=60, PAIR_SB=40,
             NOTE_STEM=180, NOTE_HEAD=(285, 200, 22), NOTE_BEAM=240, NOTE_SPAN=560, ARROW_STROKE=68,
             WEIGHT={}, M_STEM=248, M_DROP=20, M_SB=44,
-            SIDES={"M": 44, "W": 40, "w": 40})
+            SIDES={"M": 44, "W": 40, "w": 40},
+            Y_JOIN=620, Y_STEM=296, Y_ARM=8, U_DROP=22, U_NOTCH=36)
 
 # baked into the default glyphs: tabular figures, slashed zero, tailed l, serifed I,
 # square dots (Inter's own "square punctuation" set: i j, accents, . : ; ! ?)
@@ -1212,7 +1215,8 @@ def add_music(font, mono):
 # ------------------------------------------------------------ Bold strokes
 def bold_strokes(font, mono):
     """m ɱ: all three stems get M_STEM and the arches grow down, into the two
-    gaps; M_SB is left free on each side. Italic a: both sides of the bowl get STEM."""
+    gaps; M_SB is left free on each side. Y: a longer, clearer stem. u: a lighter
+    bottom and an open notch. Italic a: both sides of the bowl get STEM."""
     glyf, cmap, k = font["glyf"], font.getBestCmap(), mono.slant
 
     def contours(name):
@@ -1258,6 +1262,60 @@ def bold_strokes(font, mono):
             if g == name or (glyf[g].isComposite() and name in glyf[g].getComponentNames(glyf)):
                 glyf[g].recalcBounds(glyf)
                 font["hmtx"][g] = (font["hmtx"][g][0], glyf[g].xMin)
+
+    def nearest(pts, x, y):
+        return min(range(len(pts)), key=lambda i: (pts[i][0] - x) ** 2 + (pts[i][1] - y) ** 2)
+
+    def new_y(pts):
+        foot = sorted(x for x, y in pts if y == 0)
+        mid, tops = sum(foot) / 2, sorted(x for x, y in pts if y == CAP)
+        out = []
+        for x, y in pts:
+            s = 1 if x > mid else -1
+            if y < 600:
+                x, y = mid + s * Y_STEM / 2, Y_JOIN if y else 0
+            elif x in tops[1:3] and y == CAP:
+                x += s * Y_ARM
+            out.append((x, y))
+        return out
+
+    def new_u(pts):
+        x1 = max(x for x, y in pts)
+        notch, off, mid = (nearest(pts, x1 - dx, y) for dx, y in ((287, 216), (328, 120), (397, 61)))
+        out = []
+        for i, (x, y) in enumerate(pts):
+            if i == notch:
+                y += U_NOTCH
+            elif i == off:
+                x, y = x + 2, y + U_NOTCH * 0.62
+            elif i == mid:
+                y += U_NOTCH * 0.28
+            elif 230 < y < 460 and x1 - 718 < x < x1 - 293:
+                y -= U_DROP * (457 - y) / 221
+            out.append((x, y))
+        return out
+
+    CAP = font["OS/2"].sCapHeight
+    for u, fix in ((0x59, new_y), (0x75, new_u)):      # the letter, and glyphs with it drawn in
+        base = next(contours(cmap[u]))[1]
+        step = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(base, fix(base))]
+        n, done = len(base), []
+        for name in font.getGlyphOrder():
+            if glyf[name].isComposite() or glyf[name].numberOfContours < 1:
+                continue
+            for idx, pts in list(contours(name)):
+                if len(pts) != n:
+                    continue
+                for r in range(n):
+                    q = pts[r:] + pts[:r]
+                    dx, dy = q[0][0] - base[0][0], q[0][1] - base[0][1]
+                    if all(abs(a[0] - b[0] - dx) < 8 and abs(a[1] - b[1] - dy) < 8 for a, b in zip(q, base)):
+                        move(name, idx, [(p[0] + step[(i - r) % n][0], p[1] + step[(i - r) % n][1])
+                                         for i, p in enumerate(pts)])
+                        font["hmtx"][name] = (font["hmtx"][name][0], glyf[name].xMin)
+                        done.append(name)
+                        break
+        print(chr(u), "corrected:", len(done), *done)
 
     if not k:
         return

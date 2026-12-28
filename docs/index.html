@@ -3,198 +3,294 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Inter Mono</title>
 <meta name="description" content="Inter Mono: a free, unofficial monospaced adaptation of Inter, for code and terminals.">
+<link rel="preload" href="fonts/InterMono-Regular.woff2?v=1.702" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: "Inter Mono"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMono-Regular.woff2?v=1.701") format("woff2"); }
+  src: url("fonts/InterMono-Regular.woff2?v=1.702") format("woff2"); }
 @font-face { font-family: "Inter Mono"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMono-Italic.woff2?v=1.701") format("woff2"); }
+  src: url("fonts/InterMono-Italic.woff2?v=1.702") format("woff2"); }
 @font-face { font-family: "Inter Mono"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("fonts/InterMono-Bold.woff2?v=1.701") format("woff2"); }
+  src: url("fonts/InterMono-Bold.woff2?v=1.702") format("woff2"); }
 @font-face { font-family: "Inter Mono"; font-style: italic; font-weight: 700; font-display: swap;
-  src: url("fonts/InterMono-BoldItalic.woff2?v=1.701") format("woff2"); }
+  src: url("fonts/InterMono-BoldItalic.woff2?v=1.702") format("woff2"); }
 @font-face { font-family: "Inter Mono Caption"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMonoCaption-Regular.woff2?v=1.701") format("woff2"); }
+  src: url("fonts/InterMonoCaption-Regular.woff2?v=1.702") format("woff2"); }
 @font-face { font-family: "Inter Mono Caption"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMonoCaption-Italic.woff2?v=1.701") format("woff2"); }
+  src: url("fonts/InterMonoCaption-Italic.woff2?v=1.702") format("woff2"); }
+
 :root {
-  --bg: #fbfaf7; --ink: #16181d; --soft: #5d6470; --line: #dedbd3; --panel: #f1efe9;
-  --accent: #1f5fd1; --kw: #9a3fb5; --str: #2b7a3d; --num: #b3541e; --com: #8a8f98;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111317; --ink: #e9e7e1; --soft: #9aa1ad; --line: #2a2e36; --panel: #191c22;
-    --accent: #7fb0ff; --kw: #d49be8; --str: #8fd3a0; --num: #f0a877; --com: #6d7480;
-  }
+  color-scheme: light;
+  --bg: #ffffff; --alt: #f4f4f3; --ink: #131417; --soft: #5f646d; --line: #dcdcda;
+  --hi: #ffb224; --on-hi: #1a1204;
+  --code: #0e1013;
+  accent-color: var(--ink);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 3.25rem; }
 body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.6 "Inter Mono", ui-monospace, Menlo, Consolas, monospace; }
-main { max-width: 60rem; margin: 0 auto; padding: 0 16px 4rem; }
-a { color: var(--accent); text-underline-offset: 0.2em; }
-header { padding: 4.5rem 0 2.5rem; border-bottom: 1px solid var(--line); }
-h1 { font-weight: 400; font-size: clamp(3rem, 13vw, 8.5rem); line-height: 0.95; margin: 0 0 1.5rem;
-  letter-spacing: -0.04em; }
+  font: 1rem/1.6 "Inter Mono", ui-monospace, Menlo, Consolas, monospace; }
+a { color: var(--ink); text-underline-offset: 0.25em; }
+a:hover { text-decoration-color: var(--hi); text-decoration-thickness: 0.2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 68rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 3rem); }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 1.75rem; min-height: 3.25rem; font-size: 0.8125rem; }
+.bar a { color: var(--ink); text-decoration: none; }
+.bar a:hover { text-decoration: underline; text-decoration-color: var(--hi); text-decoration-thickness: 0.2em; }
+.bar .home { margin-inline-end: auto; font-weight: 700; }
+.bar .get { color: var(--bg); background: var(--ink); border-radius: 99px; padding: 0.3rem 0.9rem; }
+.bar .get:hover, .btn:hover { background: var(--hi); color: var(--on-hi); text-decoration: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .bar .get, .pick span { transition: background-color 0.15s ease, color 0.15s ease; }
+}
+
+/* opening */
+.hero { text-align: center; padding-block: clamp(4.5rem, 13vw, 10rem) clamp(4rem, 10vw, 8rem); overflow: clip; }
+h1 { font-weight: 400; font-size: clamp(2.5rem, 15vw, 12.5rem); line-height: 1;
+  margin: 0; white-space: nowrap; }
 h1 i { color: var(--soft); }
-.lede { max-width: 38rem; font-size: 1.125rem; margin: 0 0 1.75rem; }
-.note { color: var(--soft); font-size: 0.875rem; max-width: 38rem; margin: 1.25rem 0 0; }
+.lede { font-size: clamp(1.125rem, 0.9rem + 1.1vw, 1.75rem); line-height: 1.4; margin: clamp(1.5rem, 4vw, 2.75rem) auto 2rem;
+  max-width: 32ch; text-wrap: balance; }
 .btn { display: inline-block; background: var(--ink); color: var(--bg); text-decoration: none;
-  padding: 0.7rem 1.2rem; border-radius: 6px; }
-.btn:hover { background: var(--accent); color: #fff; }
-.meta { color: var(--soft); margin-left: 1rem; font-size: 0.875rem; white-space: nowrap; }
-section { padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
-h2 { font-weight: 400; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--soft); margin: 0 0 1.25rem; }
-pre { margin: 0; padding: 1.25rem; background: var(--panel); border-radius: 8px; overflow-x: auto;
-  font: inherit; font-size: 0.9375rem; line-height: 1.55; tab-size: 4; }
-pre.box { margin-top: 12px; font-size: 20px; line-height: 24px; }
-.k { color: var(--kw); } .s { color: var(--str); } .n { color: var(--num); }
-.c { color: var(--com); font-style: italic; }
-.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px; }
-.pairs div { background: var(--panel); border-radius: 8px; padding: 1rem 0.5rem 0.75rem; text-align: center; }
-.pairs b { display: block; font-weight: 400; font-size: 2.25rem; line-height: 1.2; white-space: nowrap; }
-.pairs span { color: var(--soft); font-size: 0.75rem; }
-.big { font-size: clamp(1.25rem, 4.6vw, 2.6rem); line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
-.big + .big { margin-top: 1.25rem; }
-.set { font-size: 1.25rem; line-height: 1.7; margin: 0; overflow-wrap: anywhere; }
-.set + .set { margin-top: 1rem; }
-.label { color: var(--soft); font-size: 0.75rem; display: block; margin-bottom: 0.2rem; }
-.try { width: 100%; min-height: 9rem; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
-  background: transparent; color: inherit; padding: 1rem; font: inherit; font-size: 28px; line-height: 1.35; }
-.controls { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-bottom: 0.9rem;
-  color: var(--soft); font-size: 0.875rem; }
-.controls input[type=range] { vertical-align: middle; width: 11rem; accent-color: var(--accent); }
-.tv { border-radius: 8px; padding: 1.5rem 1rem; overflow-x: auto;
-  background: linear-gradient(120deg, #ffd76a, #ff7eb3 40%, #6ad1ff 75%, #f4fff0); }
+  padding: 0.8rem 1.6rem; border-radius: 99px; }
+.actions { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; justify-content: center; align-items: center; }
+.small { color: var(--soft); font-size: 0.8125rem; max-width: 56ch; margin: 1.75rem auto 0; text-wrap: pretty; }
+
+/* sections */
+section { padding-block: clamp(4.5rem, 11vw, 9rem); }
+.alt { background: var(--alt); }
+h2 { font-weight: 700; font-size: clamp(1.75rem, 1rem + 3.6vw, 3.75rem); line-height: 1.15;
+  margin: 0 0 1rem; text-wrap: balance; }
+.sub { color: var(--soft); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); max-width: 54ch; margin: 0 0 clamp(2rem, 5vw, 3.5rem);
+  text-wrap: pretty; }
+
+/* example text */
+.read p { margin: 0; text-wrap: pretty; }
+.read p + p { margin-top: 1em; }
+.read .label { margin-bottom: 0.75rem; }
+.xl { font-size: clamp(1.375rem, 0.9rem + 2.2vw, 2.75rem); line-height: 1.4; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: clamp(2.5rem, 5vw, 4rem); margin-top: clamp(3rem, 7vw, 5.5rem); }
+.m { font-size: 1.125rem; line-height: 1.65; } .s16 { font-size: 1rem; line-height: 1.65; } .s14 { font-size: 0.875rem; line-height: 1.65; } .s13 { font-size: 0.8125rem; line-height: 1.6; }
+.read pre { font-size: inherit; line-height: inherit; }
+
+/* try it */
+.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-bottom: 1rem; font-size: 0.875rem; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pick { position: relative; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick span { display: block; padding: 0.45rem 0.95rem; border-radius: 99px; border: 1px solid var(--line); }
+.pick input:hover + span { background: var(--hi); color: var(--on-hi); border-color: var(--hi); }
+.pick input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.size { display: flex; align-items: center; gap: 0.75rem; color: var(--soft); }
+.size input { width: 11rem; }
+.size output { min-width: 3em; }
+.try { display: block; width: 100%; min-height: 15rem; max-height: 80vh; field-sizing: content; resize: vertical;
+  border: 0; border-radius: 1.25rem; background: var(--bg); color: inherit; padding: clamp(1.25rem, 4vw, 2.5rem);
+  font: inherit; font-size: 2.5rem; line-height: 1.3; }
+
+/* four styles */
+.style { padding-block: clamp(1.5rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
+.style h3 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 400; color: var(--soft); }
+.style p { margin: 0; font-size: clamp(1.625rem, 3.3vw, 2.375rem); line-height: 1.3; text-wrap: pretty; }
+
+/* code: always dark */
+.code { background: var(--code); color: #eceae5; color-scheme: dark; }
+.code .sub { color: #a4a9b2; }
+pre { margin: 0; overflow-x: auto; font: inherit; font-size: clamp(0.8125rem, 0.6rem + 0.95vw, 1.25rem); line-height: 1.6; tab-size: 4; }
+pre + pre { margin-top: 2.5rem; line-height: 1.2; }
+.k { color: #d9a3ec; } .s { color: #94d7a5; } .n { color: #f3ad7e; } .c { color: #8b919c; font-style: italic; }
+
+/* look-alikes */
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: clamp(2.5rem, 6vw, 4.5rem) 2rem; margin: 0; }
+.pairs dt { font-size: clamp(4rem, 2.5rem + 5vw, 6.5rem); line-height: 1.1; letter-spacing: 0; white-space: nowrap; }
+.pairs dd { margin: 0.5rem 0 0; color: var(--soft); }
+
+/* captions */
+.tv { padding-block: clamp(3.5rem, 9vw, 7rem); background: linear-gradient(120deg, #ffd76a, #ff7eb3 40%, #6ad1ff 75%, #f4fff0); }
 .tv p { margin: 0; white-space: pre; font-family: "Inter Mono Caption", monospace;
-  font-size: clamp(14px, 4.2vw, 34px); line-height: normal; color: #fff; }
+  font-size: clamp(0.8125rem, 4.1vw, 3.25rem); line-height: normal; color: #fff; }
 .tv p + p { margin-top: 0.8em; }
-.tv + p { max-width: 44rem; margin: 1rem 0 0; }
-ul { margin: 0; padding-left: 1.25rem; max-width: 44rem; }
-ol { margin: 1rem 0 0; padding-left: 1.75rem; max-width: 44rem; }
-li { margin: 0.3rem 0; }
-.text { max-width: 44rem; margin: 0; }
-.links { margin: 1.25rem 0 0; }
-button.btn { border: 0; font: inherit; cursor: pointer; }
-pre.wrap { white-space: pre-wrap; margin-bottom: 1.25rem; }
-footer { padding-top: 2rem; color: var(--soft); font-size: 0.875rem; max-width: 44rem; }
+.cap { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+.cap .sub { margin-bottom: 0; }
+
+/* characters and facts */
+.set { font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem); line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.set + .label { margin-top: 2rem; }
+.label { color: var(--soft); font-size: 0.8125rem; font-weight: 400; margin: 0 0 0.4rem; letter-spacing: 0; line-height: 1.6; }
+
+.end { text-align: center; }
+footer { border-top: 1px solid var(--line); padding-block: 2.5rem 4rem; color: var(--soft); font-size: 0.8125rem; }
+footer p { max-width: 80ch; margin: 0 0 0.75rem; }
+@media (max-width: 40rem) { .bar .opt { display: none; } .bar .wrap { gap: 0.9rem; } .try { font-size: 1.625rem; } }
+@media (max-width: 23rem) { .bar .git { display: none; } }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <h1>Inter <i>Mono</i></h1>
-  <p class="lede">Inter, made monospaced. A free typeface for code and terminals, in Regular, <i>Italic</i>, <b>Bold</b> and <b><i>Bold Italic</i></b>.</p>
-  <a class="btn" href="InterMono-1.701.zip" download>Download ↓</a><span class="meta">Version 1.701 · free</span>
-  <p class="links"><a href="https://github.com/Joyouou/inter-mono">GitHub</a></p>
-  <p class="note">An unofficial adaptation of <a href="https://rsms.me/inter/">Inter</a> by Rasmus Andersson.
-  It is not made or endorsed by the Inter project.</p>
-</header>
+<nav class="bar" aria-label="Page"><div class="wrap">
+  <a class="home" href="#top">Inter Mono</a>
+  <a class="opt" href="#try-it">Try it</a><a class="opt" href="#styles">Styles</a><a class="opt" href="#characters">Characters</a>
+  <a class="git" href="https://github.com/Joyouou/inter-mono">GitHub</a>
+  <a class="get" href="InterMono-1.702.zip" download>Download</a>
+</div></nav>
 
-<section>
-  <h2>Code</h2>
-<pre><span class="k">def</span> parse(line: str) -> dict[str, int]:
+<main id="top">
+<header class="hero">
+  <h1>Inter <i>Mono</i></h1>
+<div class="wrap">
+  <p class="lede">Inter, made monospaced. A free typeface for code and terminals.</p>
+  <div class="actions"><a class="btn" href="InterMono-1.702.zip" download>Download</a>
+  <a href="https://github.com/Joyouou/inter-mono">View on GitHub</a></div>
+  <p class="small">Version 1.702. An unofficial adaptation of <a href="https://rsms.me/inter/">Inter</a> by Rasmus Andersson,
+  not made or endorsed by the Inter project.</p>
+</div></header>
+
+<section class="read" id="text"><div class="wrap">
+  <p class="xl">In a monospaced typeface every character takes the same space. An <b>i</b> gets as much room as an <b>m</b>,
+  so the narrow letters have to stretch out and the wide ones have to breathe in. <i>Done well, you stop noticing it.</i></p>
+  <div class="cols">
+    <div class="m"><h2 class="label">18 px</h2>
+      <p>Programmers read far more than they write. A page of code is scanned, searched, compared and corrected, often late in
+      the day, and small differences between letters start to matter: a comma or a full stop, a one or an el, a zero or a capital oh.</p>
+      <p>That is why the shapes here are plain, open and a little wide. They should look calm in a long file and still be clear
+      in a single line.</p></div>
+    <div class="s16"><h2 class="label">16 px, all four styles</h2>
+      <p>Most text needs only one style. <i>Italic is for comments, titles and a change of voice.</i> <b>Bold is for headings,
+      warnings and the word you must not miss.</b> <b><i>Bold Italic is for the rare moment that needs both.</i></b></p>
+      <p>All four share one width, so changing the style of a word never moves the words after it. Names keep their accents, too:
+      Zoë, François, Małgorzata, Jürgen, Søren, Αλέξης and Наташа.</p></div>
+    <div class="s14"><h2 class="label">14 px, notes</h2>
+<pre tabindex="0" aria-label="Sample notes"><b># Saturday</b>
+
+- [x] Water the tomatoes
+- [x] Return 3 library books
+- [ ] Fix the gate <i>(hinge, 2 screws)</i>
+- [ ] Bread: 500 g flour, 350 ml water,
+      10 g salt, 5 g yeast
+
+<b>Trains home</b>  17:42 · 18:12 · 18:42</pre></div>
+    <div class="s13"><h2 class="label">13 px, terminal</h2>
+<pre tabindex="0" aria-label="Sample terminal output">~/garden $ ls -lh
+drwxr-xr-x   6 me   192B  notes
+-rw-r--r--   1 me   4.1K  README.md
+-rw-r--r--   1 me    18K  seeds.csv
+-rwxr-xr-x   1 me   1.2K  water.sh
+
+~/garden $ ./water.sh --zone 2 --minutes 15
+<b>ok</b>  zone 2 on   06:30:00
+<b>ok</b>  zone 2 off  06:45:00</pre></div>
+  </div>
+</div></section>
+
+<section class="alt" id="try-it"><div class="wrap">
+  <h2>Type something.</h2>
+  <p class="sub">Your own code is the best test.</p>
+  <div class="controls">
+    <fieldset id="styles-pick"><legend>Style</legend>
+      <label class="pick"><input type="radio" name="st" value="normal 400" checked><span>Regular</span></label>
+      <label class="pick"><input type="radio" name="st" value="italic 400"><span><i>Italic</i></span></label>
+      <label class="pick"><input type="radio" name="st" value="normal 700"><span><b>Bold</b></span></label>
+      <label class="pick"><input type="radio" name="st" value="italic 700"><span><b><i>Bold Italic</i></b></span></label>
+    </fieldset>
+    <label class="size">Size <input id="size" type="range" min="10" max="120" value="40"><output id="px" for="size">40px</output></label>
+  </div>
+  <textarea id="try" class="try" spellcheck="false" aria-label="Type here to try the font">if (width >= 1229 && !done) {
+  return "WWW MMM www mmm";
+}</textarea>
+</div></section>
+
+<section id="styles"><div class="wrap">
+  <h2>Four styles, one width.</h2>
+  <p class="sub">Switch between them and nothing moves.</p>
+  <div class="style"><h3>Regular</h3><p>The quick brown fox jumps over the lazy dog</p></div>
+  <div class="style"><h3>Italic</h3><p><i>The quick brown fox jumps over the lazy dog</i></p></div>
+  <div class="style"><h3>Bold</h3><p><b>The quick brown fox jumps over the lazy dog</b></p></div>
+  <div class="style"><h3>Bold Italic</h3><p><b><i>The quick brown fox jumps over the lazy dog</i></b></p></div>
+</div></section>
+
+<section class="code"><div class="wrap">
+  <h2>Everything lines up.</h2>
+  <p class="sub">No kerning and no ligatures. Every character is 0.6 em wide, spaces included.</p>
+<pre tabindex="0" aria-label="Code sample"><span class="k">def</span> parse(line: str) -> dict[str, int]:
     <span class="s">"""Split 'key=value' pairs; ignore #comments."""</span>
     out = {}
     <span class="k">for</span> part <span class="k">in</span> line.split(<span class="s">";"</span>):
         k, _, v = part.partition(<span class="s">"="</span>)
         <span class="k">if</span> k <span class="k">and not</span> k.startswith(<span class="s">"#"</span>):
             out[k.strip()] = int(v <span class="k">or</span> <span class="n">0</span>)  <span class="c"># 0x1F, 1_000</span>
-    <span class="k">return</span> out
-
-<span class="k">const</span> total = items.filter(x => x.qty >= <span class="n">1</span> && x.id !== <span class="k">null</span>)
-                   .reduce((sum, {price}) => sum + price * <span class="n">1.18</span>, <span class="n">0</span>);</pre>
-<pre class="box">┌──────────┬────────┬─────────┐
+    <span class="k">return</span> out</pre>
+<pre tabindex="0" aria-label="Table drawn with box characters">┌──────────┬────────┬─────────┐
 │ name     │    qty │   price │
 ├──────────┼────────┼─────────┤
 │ widget   │     12 │  $ 4.50 │
 │ sprocket │  1,000 │  $ 0.08 │
 └──────────┴────────┴─────────┘</pre>
-</section>
+</div></section>
 
-<section>
-  <h2>Easy to tell apart</h2>
-  <div class="pairs">
-    <div><b>1lI|</b><span>one, el, eye, bar</span></div>
-    <div><b>0Oo</b><span>zero, oh, o</span></div>
-    <div><b>rn m</b><span>r n, m</span></div>
-    <div><b>5S 2Z</b><span>five S, two Z</span></div>
-    <div><b>8B 6b</b><span>eight B, six b</span></div>
-    <div><b>`'"</b><span>backtick, quotes</span></div>
-  </div>
-</section>
+<section><div class="wrap">
+  <h2>Easy to tell apart.</h2>
+  <p class="sub">Slashed zero, flag one, tailed l and serifed I, by default. Square dots on i and j.</p>
+  <dl class="pairs">
+    <div><dt>1lI|</dt><dd>one, el, eye, bar</dd></div>
+    <div><dt>0Oo</dt><dd>zero, capital oh, small oh</dd></div>
+    <div><dt>rn m</dt><dd>r n, m</dd></div>
+    <div><dt>5S2Z</dt><dd>five, S, two, Z</dd></div>
+    <div><dt>8B6b</dt><dd>eight, B, six, b</dd></div>
+    <div><dt>`'"</dt><dd>backtick, quote, double quote</dd></div>
+  </dl>
+</div></section>
 
-<section>
-  <h2>Four styles</h2>
-  <p class="big">The quick brown fox jumps over the lazy dog. 0123456789</p>
-  <p class="big"><i>The quick brown fox jumps over the lazy dog. 0123456789</i></p>
-  <p class="big"><b>The quick brown fox jumps over the lazy dog. 0123456789</b></p>
-  <p class="big"><b><i>The quick brown fox jumps over the lazy dog. 0123456789</i></b></p>
-</section>
-
-<section>
-  <h2>Caption version</h2>
-  <div class="tv">
+<section class="cap alt" ><div class="wrap">
+  <h2>Made for captions, too.</h2>
+  <p class="sub">Inter Mono Caption is a colour font: every character sits on its own black box, like television closed captions.
+  You choose the text colour. See-through boxes (75, 50 and 25 percent) are included.</p>
+</div></section>
+<div class="tv"><div class="wrap">
 <p> ♪ [DOOR CREAKS] ♪ 
  Who's there? I can't see you. </p>
 <p style="color:#ffe14d"><i> (whispering) 
  It was only the wind, I think. </i></p>
 <p style="color:#5ff"> &gt;&gt; Cyan speaker, <span style="color:#6f6">green speaker.</span> </p>
-  </div>
-  <p>Inter Mono Caption is a colour font for the look of television closed captions. Every character sits on an
-  opaque black box, the space included. The letters take the text colour you set; the box is always black.
-  Versions with a see-through box (75, 50 and 25 percent) are included; use those at a size that is a multiple of 5 px.
-  They are in the download, in the caption folder, in Regular and Italic.</p>
-</section>
+</div></div>
 
-<section>
-  <h2>Try it</h2>
-  <div class="controls">
-    <label>Size <input id="size" type="range" min="10" max="96" value="28"> <span id="px">28px</span></label>
-    <label><input id="ital" type="checkbox"> Italic</label>
-    <label><input id="bold" type="checkbox"> Bold</label>
-  </div>
-  <textarea id="try" class="try" spellcheck="false">minimum illumination {} [] () <> -> => != <= >= && ||
-WWW MMM @user #4087 $1,259.36 12.5%</textarea>
-</section>
+<section id="characters"><div class="wrap">
+  <h2>About 3,000 characters.</h2>
+  <p class="sub">Latin, Greek, Cyrillic, arrows, maths and box drawing.</p>
+  <h3 class="label">Latin</h3><p class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
+  <h3 class="label">Accents</h3><p class="set">café naïve façade Ångström Łódź Œuvre straße İstanbul ñandú</p>
+  <h3 class="label">Greek</h3><p class="set">ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ αβγδεζηθικλμνξοπρστυφχψω</p>
+  <h3 class="label">Cyrillic</h3><p class="set">АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ абвгдежзийклмнопрстуфхцчшщъыьэюя</p>
+  <h3 class="label">Symbols</h3><p class="set">!?@#$%^&amp;*()_+-=[]{}\|;:'",.&lt;&gt;/~` ← ↑ → ↓ ↔ ⇒ ≠ ≤ ≥ ± × ÷ ∞ √ ∑ € £ ¥ ₹ © ®</p>
+</div></section>
 
-<section>
-  <h2>Characters</h2>
-  <p class="set"><span class="label">Latin</span>ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
-  <p class="set"><span class="label">Accents</span>café naïve façade Ångström Łódź Œuvre straße İstanbul ñandú</p>
-  <p class="set"><span class="label">Greek</span>ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ αβγδεζηθικλμνξοπρστυφχψω</p>
-  <p class="set"><span class="label">Cyrillic</span>АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ абвгдежзийклмнопрстуфхцчшщъыьэюя</p>
-  <p class="set"><span class="label">Symbols</span>!?@#$%^&amp;*()_+-=[]{}\|;:'",.&lt;&gt;/~` ← ↑ → ↓ ↔ ⇒ ≠ ≤ ≥ ± × ÷ ∞ √ ∑ € £ ¥ ₹ © ®</p>
-</section>
+<section class="alt end"><div class="wrap">
+  <h2>Free to use, change and share.</h2>
+  <p class="sub" style="margin-inline:auto">Open source under the SIL Open Font License.</p>
+  <div class="actions"><a class="btn" href="InterMono-1.702.zip" download>Download</a>
+  <a href="https://github.com/Joyouou/inter-mono">View on GitHub</a></div>
+</div></section>
+</main>
 
-<section>
-  <h2>Details</h2>
-  <ul>
-    <li>Every character is 0.6 em wide, spaces included.</li>
-    <li>About 3,000 characters: Latin, Greek, Cyrillic, arrows, maths, box drawing.</li>
-    <li>Slashed zero, flag one, tailed l and serifed I by default.</li>
-    <li>Square dots on i and j, accents and punctuation.</li>
-    <li>No kerning and no ligatures, so columns always line up.</li>
-    <li>Built by script from Inter 18pt, version 4.001. Regular, Italic, Bold and Bold Italic.</li>
-  </ul>
-</section>
-
-<footer>
+<footer><div class="wrap">
   <p>Inter is designed by Rasmus Andersson and The Inter Project Authors; all letter shapes come from Inter.
   "Inter" is a trademark of Rasmus Andersson. The monospaced adaptation was designed and built by Claude,
-  an AI model made by Anthropic.</p>
+  an AI model made by Anthropic, from Inter 18pt, version 4.001.</p>
   <p>Free under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.</p>
-</footer>
-</main>
+</div></footer>
 <script>
-var t = document.getElementById("try"), s = document.getElementById("size"),
-    p = document.getElementById("px"), i = document.getElementById("ital"),
-    b = document.getElementById("bold");
+var t = document.getElementById("try"), s = document.getElementById("size"), p = document.getElementById("px");
+s.value = parseInt(getComputedStyle(t).fontSize, 10); p.textContent = s.value + "px";
 s.addEventListener("input", function () { t.style.fontSize = s.value + "px"; p.textContent = s.value + "px"; });
-i.addEventListener("change", function () { t.style.fontStyle = i.checked ? "italic" : "normal"; });
-b.addEventListener("change", function () { t.style.fontWeight = b.checked ? "700" : "400"; });
+document.getElementById("styles-pick").addEventListener("change", function (e) {
+  var v = e.target.value.split(" "); t.style.fontStyle = v[0]; t.style.fontWeight = v[1];
+});
 </script>
 </body>
 </html>
