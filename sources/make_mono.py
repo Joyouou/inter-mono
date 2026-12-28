@@ -55,6 +55,8 @@ SB_POWER = 1.5       # narrowed glyphs keep (cell/advance)**SB_POWER of their si
 LIGHT = 0.88         # stem weight kept by glyphs with 3+ stems
 LIGHT_WIDE = 0.80    # stem weight kept by the widest Cyrillic letters (WIDE)
 WIDE = "ЖжШшЩщЫыЮюҖҗӜӝӸӹѬѭWMwẀẂẄŴẁẃẅŵМм%"
+WEIGHT = {"M": 0.90, "W": 0.90, "w": 0.90, "m": 0.95, "uni0271": 0.95}
+                     # stem weight of single letters, instead of LIGHT or LIGHT_WIDE
 DEEP = 0.60          # ink squeezed below this share of its width gets lighter still…
 MARK = 0.62          # size of the marks before Greek capitals that carry two (Ὢ ᾪ)
 DEEP_MIN = 0.62      # …down to this stem weight (DZ, Rs, Ⅷ), with thinner bars to match
@@ -73,7 +75,7 @@ BOX_LIGHT, BOX_HEAVY = 150, 300
 BOX_DOUBLE = 150     # centre-to-centre half-distance of double box lines
 UNIFORM = "@‰‱™℠"   # too intricate to squeeze sideways only
 FULL_RULES = "_‾‗"   # rules that run edge to edge so repeats join
-VERSION = "1.700"
+VERSION = "1.701"
 STEM, STEM_MAX = 178, 260    # vertical stem of the lowercase; most a stroke can measure
 M_STEM, M_DROP, M_SB = 0, 0, 0   # Bold only: stems of m, how far its arches grow down, side space
 SIDES = {}           # Bold only: side space of single wide letters, so MM WW ww stay apart
@@ -85,7 +87,7 @@ ARROW_STROKE = 68    # half stroke of the electric arrow (⌁)
 BOLD = dict(STEM=298, STEM_MAX=420, BAR=225, HEAD=200, FOOT_I=390, FOOT_R=320,
             LIGHT=0.80, LIGHT_WIDE=0.77, DEEP_MIN=0.52, SB_MIN=14, SB_POWER=4, PAIR=0.70, PAIR_GAP=60, PAIR_SB=40,
             NOTE_STEM=180, NOTE_HEAD=(285, 200, 22), NOTE_BEAM=240, NOTE_SPAN=560, ARROW_STROKE=68,
-            M_STEM=248, M_DROP=20, M_SB=44,
+            WEIGHT={}, M_STEM=248, M_DROP=20, M_SB=44,
             SIDES={"M": 44, "W": 40, "w": 40})
 
 # baked into the default glyphs: tabular figures, slashed zero, tailed l, serifed I,
@@ -347,7 +349,7 @@ class Mono:
         if ink > avail:
             w, n = self.stems(P)
             light = LIGHT_WIDE if name in self.wide else LIGHT if n >= 3 else None
-            light = self.deep(avail / ink, light)
+            light = WEIGHT.get(name) or self.deep(avail / ink, light)
             k = 1.0
             for _ in range(6):
                 s = (avail - k * w) / (ink - k * w)

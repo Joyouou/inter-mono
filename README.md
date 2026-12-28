@@ -163,7 +163,8 @@ All are near the top of `sources/make_mono.py`.
 | `CELL` | Width of every character (1229 is 0.6 em; 1300 is roomier) |
 | `BAKE` | Built-in choices. Remove `"zero"` for a plain zero, `"ss07"` for round dots |
 | `BAR`, `HEAD`, `FOOT_I`, `FOOT_R` | Thickness and length of the slabs on i, j, l and r |
-| `LIGHT`, `LIGHT_WIDE` | Stroke weight of crowded letters such as m, w, M, W |
+| `WEIGHT` | Stroke weight of m, w, M, W, letter by letter (1 is full weight) |
+| `LIGHT`, `LIGHT_WIDE` | Stroke weight of other crowded letters such as Ж, Ш |
 | `SB_MIN` | Least space beside a narrowed letter |
 | `BOLD` | The Bold's own values for these and more |
 
