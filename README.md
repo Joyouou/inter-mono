@@ -3,7 +3,7 @@
 A monospaced adaptation of [Inter](https://rsms.me/inter/), for code and terminals.
 Free and open source under the SIL Open Font License.
 
-**[See the specimen page](https://joyouou.github.io/inter-mono/)** · **[Download](https://github.com/Joyouou/inter-mono/releases/latest)**
+**[See the website](https://intermono.pages.dev/)** · **[Download](https://github.com/Joyouou/inter-mono/releases/latest)** · **[Make it your own, with AI](#make-it-your-own-with-ai)**
 
 ![Inter Mono specimen](docs/specimen.png)
 
@@ -13,7 +13,7 @@ Inter project. Please don't report its problems to Inter.
 ## What it is
 
 - Every character sits in one 1229-unit cell (0.6 em), spaces included.
-- Two styles: Regular and Italic.
+- Four styles: Regular, Italic, Bold and Bold Italic.
 - About 3,000 characters: Latin, Greek, Cyrillic, arrows, maths and box drawing.
 - Wide letters (m, w, M, W) are narrowed with their stroke weight kept.
 - Narrow letters (i, j, l, r, f, t) get slabs so they fill the cell.
@@ -75,6 +75,18 @@ Then pick "Inter Mono" in your editor or terminal.
   font-weight: 400;
   src: url("InterMono-Italic.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Inter Mono";
+  font-style: normal;
+  font-weight: 700;
+  src: url("InterMono-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter Mono";
+  font-style: italic;
+  font-weight: 700;
+  src: url("InterMono-BoldItalic.woff2") format("woff2");
+}
 code, pre { font-family: "Inter Mono", monospace; }
 ```
 
@@ -88,7 +100,7 @@ The `.woff2` files are in [`fonts/webfonts`](fonts/webfonts).
 | `fonts/ttf-unhinted` | The same without hinting |
 | `fonts/webfonts` | `.woff2` for websites |
 | `fonts/caption` | Inter Mono Caption, `.ttf` and `.woff2` |
-| `docs` | Specimen page (works with GitHub Pages) |
+| `docs` | The website |
 | `sources` | Build scripts and the Inter fonts they start from |
 
 ## Building
@@ -101,9 +113,82 @@ pip install fonttools skia-pathops ttfautohint-py brotli pillow
 sh sources/build.sh
 ```
 
+## Make it your own, with AI
+
+Inter Mono is built by a script, so changing the font means changing a few lines of code.
+You don't need to know font design or programming. An AI coding tool (Claude Code, Codex,
+Cursor or similar) can do the editing; you look at the result and say what you like.
+
+### 1. Get the files
+
+Download this project (green **Code** button, then **Download ZIP**) and unzip it, or:
+
+```sh
+git clone https://github.com/Joyouou/inter-mono.git
+```
+
+Open the folder in your AI tool.
+
+### 2. Give the AI this prompt
+
+Change the parts in [brackets] to what you want.
+
+```text
+I want my own version of this font: [rounder dots, no slash in the zero, slightly wider letters].
+
+Call it "[Your Font Name]".
+
+1. Read README.md and sources/make_mono.py first.
+2. Set up Python in a virtual environment and install fonttools, skia-pathops, ttfautohint-py, brotli and pillow.
+3. Before changing anything, run sources/build.sh to check that it works.
+4. Change the settings at the top of sources/make_mono.py where you can. Write new code only if no setting does it.
+5. Rename the font everywhere: rename() in make_mono.py, FAMILY in make_caption.py, and the file names in build.sh. Keep the credit to Inter and OFL.txt.
+6. Rebuild. Check that every character is still the same width, and that only the characters I asked about have changed.
+7. Show me a before and after picture, large and at 13 px, in every style.
+Then wait for my comments. Don't publish anything.
+```
+
+### 3. Look, comment, repeat
+
+Point at one thing at a time: "the m looks too dark", "more space between two w's",
+"make the left and right strokes of the a equal". Screenshots help. Ask for two or three
+versions side by side when you aren't sure. The Bold m in this font was made this way.
+
+### Useful settings
+
+All are near the top of `sources/make_mono.py`.
+
+| Setting | What it changes |
+|---|---|
+| `CELL` | Width of every character (1229 is 0.6 em; 1300 is roomier) |
+| `BAKE` | Built-in choices. Remove `"zero"` for a plain zero, `"ss07"` for round dots |
+| `BAR`, `HEAD`, `FOOT_I`, `FOOT_R` | Thickness and length of the slabs on i, j, l and r |
+| `LIGHT`, `LIGHT_WIDE` | Stroke weight of crowded letters such as m, w, M, W |
+| `SB_MIN` | Least space beside a narrowed letter |
+| `BOLD` | The Bold's own values for these and more |
+
+### Ideas for making it better
+
+- Check the hinting on a real Windows screen.
+- Open up the crowded Bold letters (Œ, Ж, Ш).
+- Add other weights. They need the matching Inter 18pt font in `sources/src`.
+- Bold caption fonts.
+
+Found an improvement? [Open an issue or a pull request](https://github.com/Joyouou/inter-mono).
+
+### The rules
+
+The [licence](OFL.txt) lets you change and share the font, also commercially. In short:
+
+- Keep the copyright notices and the licence with it, and release your version under the same licence.
+- Don't sell the font by itself.
+- Give it your own name. "Inter" is a trademark of Rasmus Andersson.
+- Don't suggest that the Inter project made or endorses it.
+
 ## Known limits
 
-- Regular and Italic only; no Bold.
+- Inter Mono Caption comes in Regular and Italic only.
+- In Bold, the most crowded letters (Œ, for example) fill in at small sizes.
 - A few very wide characters are cramped in one cell (for example Ѹ and ₯).
 - Tested on macOS. Hinting on Windows has not been checked by eye.
 

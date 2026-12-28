@@ -7,13 +7,17 @@
 <meta name="description" content="Inter Mono: a free, unofficial monospaced adaptation of Inter, for code and terminals.">
 <style>
 @font-face { font-family: "Inter Mono"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMono-Regular.woff2?v=1.611") format("woff2"); }
+  src: url("fonts/InterMono-Regular.woff2?v=1.700") format("woff2"); }
 @font-face { font-family: "Inter Mono"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMono-Italic.woff2?v=1.611") format("woff2"); }
+  src: url("fonts/InterMono-Italic.woff2?v=1.700") format("woff2"); }
+@font-face { font-family: "Inter Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("fonts/InterMono-Bold.woff2?v=1.700") format("woff2"); }
+@font-face { font-family: "Inter Mono"; font-style: italic; font-weight: 700; font-display: swap;
+  src: url("fonts/InterMono-BoldItalic.woff2?v=1.700") format("woff2"); }
 @font-face { font-family: "Inter Mono Caption"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMonoCaption-Regular.woff2?v=1.611") format("woff2"); }
+  src: url("fonts/InterMonoCaption-Regular.woff2?v=1.700") format("woff2"); }
 @font-face { font-family: "Inter Mono Caption"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("fonts/InterMonoCaption-Italic.woff2?v=1.611") format("woff2"); }
+  src: url("fonts/InterMonoCaption-Italic.woff2?v=1.700") format("woff2"); }
 :root {
   --bg: #fbfaf7; --ink: #16181d; --soft: #5d6470; --line: #dedbd3; --panel: #f1efe9;
   --accent: #1f5fd1; --kw: #9a3fb5; --str: #2b7a3d; --num: #b3541e; --com: #8a8f98;
@@ -69,7 +73,12 @@ pre.box { margin-top: 12px; font-size: 20px; line-height: 24px; }
 .tv p + p { margin-top: 0.8em; }
 .tv + p { max-width: 44rem; margin: 1rem 0 0; }
 ul { margin: 0; padding-left: 1.25rem; max-width: 44rem; }
+ol { margin: 1rem 0 0; padding-left: 1.75rem; max-width: 44rem; }
 li { margin: 0.3rem 0; }
+.text { max-width: 44rem; margin: 0; }
+.links { margin: 1.25rem 0 0; }
+button.btn { border: 0; font: inherit; cursor: pointer; }
+pre.wrap { white-space: pre-wrap; margin-bottom: 1.25rem; }
 footer { padding-top: 2rem; color: var(--soft); font-size: 0.875rem; max-width: 44rem; }
 </style>
 </head>
@@ -77,8 +86,9 @@ footer { padding-top: 2rem; color: var(--soft); font-size: 0.875rem; max-width: 
 <main>
 <header>
   <h1>Inter <i>Mono</i></h1>
-  <p class="lede">Inter, made monospaced. A free typeface for code and terminals, in Regular and <i>Italic</i>.</p>
-  <a class="btn" href="InterMono-1.611.zip" download>Download ↓</a><span class="meta">Version 1.611 · free</span>
+  <p class="lede">Inter, made monospaced. A free typeface for code and terminals, in Regular, <i>Italic</i>, <b>Bold</b> and <b><i>Bold Italic</i></b>.</p>
+  <a class="btn" href="InterMono-1.700.zip" download>Download ↓</a><span class="meta">Version 1.700 · free</span>
+  <p class="links"><a href="https://github.com/Joyouou/inter-mono">GitHub</a></p>
   <p class="note">An unofficial adaptation of <a href="https://rsms.me/inter/">Inter</a> by Rasmus Andersson.
   It is not made or endorsed by the Inter project.</p>
 </header>
@@ -117,9 +127,11 @@ footer { padding-top: 2rem; color: var(--soft); font-size: 0.875rem; max-width: 
 </section>
 
 <section>
-  <h2>Regular and Italic</h2>
+  <h2>Four styles</h2>
   <p class="big">The quick brown fox jumps over the lazy dog. 0123456789</p>
   <p class="big"><i>The quick brown fox jumps over the lazy dog. 0123456789</i></p>
+  <p class="big"><b>The quick brown fox jumps over the lazy dog. 0123456789</b></p>
+  <p class="big"><b><i>The quick brown fox jumps over the lazy dog. 0123456789</i></b></p>
 </section>
 
 <section>
@@ -134,7 +146,7 @@ footer { padding-top: 2rem; color: var(--soft); font-size: 0.875rem; max-width: 
   <p>Inter Mono Caption is a colour font for the look of television closed captions. Every character sits on an
   opaque black box, the space included. The letters take the text colour you set; the box is always black.
   Versions with a see-through box (75, 50 and 25 percent) are included; use those at a size that is a multiple of 5 px.
-  They are in the download, in the caption folder.</p>
+  They are in the download, in the caption folder, in Regular and Italic.</p>
 </section>
 
 <section>
@@ -142,6 +154,7 @@ footer { padding-top: 2rem; color: var(--soft); font-size: 0.875rem; max-width: 
   <div class="controls">
     <label>Size <input id="size" type="range" min="10" max="96" value="28"> <span id="px">28px</span></label>
     <label><input id="ital" type="checkbox"> Italic</label>
+    <label><input id="bold" type="checkbox"> Bold</label>
   </div>
   <textarea id="try" class="try" spellcheck="false">minimum illumination {} [] () <> -> => != <= >= && ||
 WWW MMM @user #4087 $1,259.36 12.5%</textarea>
@@ -164,7 +177,7 @@ WWW MMM @user #4087 $1,259.36 12.5%</textarea>
     <li>Slashed zero, flag one, tailed l and serifed I by default.</li>
     <li>Square dots on i and j, accents and punctuation.</li>
     <li>No kerning and no ligatures, so columns always line up.</li>
-    <li>Built by script from Inter 18pt, version 4.001. Regular and Italic only.</li>
+    <li>Built by script from Inter 18pt, version 4.001. Regular, Italic, Bold and Bold Italic.</li>
   </ul>
 </section>
 
@@ -177,9 +190,11 @@ WWW MMM @user #4087 $1,259.36 12.5%</textarea>
 </main>
 <script>
 var t = document.getElementById("try"), s = document.getElementById("size"),
-    p = document.getElementById("px"), i = document.getElementById("ital");
+    p = document.getElementById("px"), i = document.getElementById("ital"),
+    b = document.getElementById("bold");
 s.addEventListener("input", function () { t.style.fontSize = s.value + "px"; p.textContent = s.value + "px"; });
 i.addEventListener("change", function () { t.style.fontStyle = i.checked ? "italic" : "normal"; });
+b.addEventListener("change", function () { t.style.fontWeight = b.checked ? "700" : "400"; });
 </script>
 </body>
 </html>

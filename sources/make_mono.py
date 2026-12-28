@@ -15,6 +15,7 @@ Every glyph gets a 1229-unit cell (0.6 em); zero-width marks stay zero.
   slab, l a head stroke and a longer tail, f and t longer crossbars.
 - Composites (accented letters) keep their components; each mark is moved
   with the part of the base glyph it sat over. Mark anchors follow too.
+- Bold sources use the BOLD values; m and the Bold Italic a get their own touch-up.
 - Box drawing and block elements are added (U+2500-259F, no double lines).
 
 Italic glyphs are de-slanted before any of this and re-slanted after.
@@ -72,7 +73,20 @@ BOX_LIGHT, BOX_HEAVY = 150, 300
 BOX_DOUBLE = 150     # centre-to-centre half-distance of double box lines
 UNIFORM = "@‰‱™℠"   # too intricate to squeeze sideways only
 FULL_RULES = "_‾‗"   # rules that run edge to edge so repeats join
-VERSION = "1.611"
+VERSION = "1.700"
+STEM, STEM_MAX = 178, 260    # vertical stem of the lowercase; most a stroke can measure
+M_STEM, M_DROP, M_SB = 0, 0, 0   # Bold only: stems of m, how far its arches grow down, side space
+SIDES = {}           # Bold only: side space of single wide letters, so MM WW ww stay apart
+ARROW_STROKE = 68    # half stroke of the electric arrow (⌁)
+
+# Bold (Inter's stems 298, horizontals ~236): what differs from the values above.
+# Letters with 3+ stems give up more weight, or their counters would close.
+# Box drawing keeps its weights, so lines join across styles.
+BOLD = dict(STEM=298, STEM_MAX=420, BAR=225, HEAD=200, FOOT_I=390, FOOT_R=320,
+            LIGHT=0.80, LIGHT_WIDE=0.77, DEEP_MIN=0.52, SB_MIN=14, SB_POWER=4, PAIR=0.70, PAIR_GAP=60, PAIR_SB=40,
+            NOTE_STEM=180, NOTE_HEAD=(285, 200, 22), NOTE_BEAM=240, NOTE_SPAN=560, ARROW_STROKE=68,
+            M_STEM=248, M_DROP=20, M_SB=44,
+            SIDES={"M": 44, "W": 40, "w": 40})
 
 # baked into the default glyphs: tabular figures, slashed zero, tailed l, serifed I,
 # square dots (Inter's own "square punctuation" set: i j, accents, . : ; ! ?)
@@ -326,6 +340,8 @@ class Mono:
             return max(SB_MIN, sb * r ** SB_POWER)
 
         sbl, sbr = target(lsb), target(rsb)
+        if name in SIDES:
+            sbl = sbr = SIDES[name]
         avail = min(CELL - sbl - sbr, CELL - SB_MIN)   # never wider than the cell
         s, e = 1.0, 0.0
         if ink > avail:
@@ -564,8 +580,8 @@ class Mono:
             spans = [b - a for a, b in intervals(flat, y0 + f * (y1 - y0)) if b - a > 40]
             if len(spans) > len(best):
                 best = spans
-        w = min(best) if best else 180
-        return min(260, max(120, w)), len(best)
+        w = min(best) if best else STEM + 2
+        return min(STEM_MAX, max(120, w)), len(best)
 
     def special(self, name):
         P = self.dpath(name)
@@ -715,6 +731,8 @@ class Mono:
         add_box_drawing(self.font, self)
         add_music(self.font, self)
         add_symbols(self.font, self)
+        if M_STEM:
+            bold_strokes(self.font, self)
         finish(self.font)
         return self.font
 
@@ -753,7 +771,7 @@ class Mono:
             if not name or ord(a) not in self.cmap or ord(b) not in self.cmap:
                 continue
             A, B = (self.npath(self.cmap[ord(ch)]) for ch in (a, b))
-            w = 178
+            w = STEM
             la, lb = A.bounds[2] - A.bounds[0], B.bounds[2] - B.bounds[0]
             avail = CELL - 2 * PAIR_SB - PAIR_GAP
             e = 0.0
@@ -1146,7 +1164,7 @@ def add_symbols(font, mono):
     hand = union(rect(0, y + 880, 1000, y + 1110), rect(0, y + 740, 270, y + 1110), rect(730, y + 740, 1000, y + 1110))
     phone = union(body, hand)
     # electric arrow: a zigzag with an arrowhead
-    t = 68
+    t = ARROW_STROKE
     pts = [(0, 1130), (620, 880), (330, 760), (880, 520)]
     zig = [line_poly(pts[i], pts[i + 1], t) for i in range(3)] + [disc(*p, t) for p in pts[:3]]
     (x0, y0), (x1, y1) = pts[2], pts[3]
@@ -1187,6 +1205,79 @@ def add_music(font, mono):
     shapes = {0x2669: single(False), 0x266A: single(True), 0x266B: beamed(1), 0x266C: beamed(2)}
     add_shapes(font, mono, {u: union(*parts) for u, parts in shapes.items()})
     print("music notes:", len(shapes), "glyphs")
+
+
+# ------------------------------------------------------------ Bold strokes
+def bold_strokes(font, mono):
+    """m ɱ: all three stems get M_STEM and the arches grow down, into the two
+    gaps; M_SB is left free on each side. Italic a: both sides of the bowl get STEM."""
+    glyf, cmap, k = font["glyf"], font.getBestCmap(), mono.slant
+
+    def contours(name):
+        co, ends, _ = glyf[name].getCoordinates(glyf)
+        start = 0
+        for e in ends:
+            yield range(start, e + 1), [(co[i][0] - k * co[i][1], co[i][1]) for i in range(start, e + 1)]
+            start = e + 1
+
+    def move(name, idx, pts):
+        for i, (x, y) in zip(idx, pts):
+            glyf[name].coordinates[i] = (round(x + k * y), round(y))
+        glyf[name].recalcBounds(glyf)
+
+    def spans(name, y):     # de-slanted, in the same coordinates as contours()
+        off = mono.slant * XH / 2
+        return [(a - off, b - off) for a, b in stem_spans(mono.npath(name), y)]
+
+    for u in (0x6D, 0x271):
+        name = cmap[u]
+        (a0, a1), (b0, b1), (c0, c1) = spans(name, 400)
+        mid, f = (a0 + c1) / 2, (CELL - 2 * M_SB) / (c1 - a0)     # narrower: space beside it
+        a0, a1, b0, b1, c0, c1 = (mid + (v - mid) * f for v in (a0, a1, b0, b1, c0, c1))
+        grow_l, grow_r = M_STEM - (a1 - a0), M_STEM - (c1 - c0)
+        grow_m = (M_STEM - (b1 - b0)) / 2
+        idx, pts = next(contours(name))
+        pts = [(mid + (x - mid) * f, y) for x, y in pts]
+        top = max(y for x, y in pts if y < 880)      # ceiling of the gaps
+        out = []
+        for x, y in pts:
+            if y <= top + 1 and a1 - 12 <= x <= b0 + 12:
+                t = min(1, max(0, (b0 - x) / (b0 - a1)))
+                x += grow_l * t - grow_m * (1 - t)
+            elif y <= top + 1 and b1 - 12 <= x <= c0 + 12:
+                t = min(1, max(0, (x - b1) / (c0 - b1)))
+                x += grow_m * (1 - t) - grow_r * t
+            else:
+                out.append((x, y))
+                continue
+            out.append((x, y - M_DROP * max(0, min(1, (y - 600) / (top - 600)))))
+        move(name, idx, out)
+        for g in font.getGlyphOrder():      # new left edge, accented m's included
+            if g == name or (glyf[g].isComposite() and name in glyf[g].getComponentNames(glyf)):
+                glyf[g].recalcBounds(glyf)
+                font["hmtx"][g] = (font["hmtx"][g][0], glyf[g].xMin)
+
+    if not k:
+        return
+    def shape(pts):
+        x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+        pts = [(x - x0, y - y0) for x, y in pts]
+        i = min(range(len(pts)), key=lambda i: pts[i][1] * 4 + pts[i][0])   # same start for all
+        return pts[i:] + pts[:i]
+    bowl = shape(list(contours("a"))[1][1])
+    done = []
+    for name in font.getGlyphOrder():     # a, and the accented a's drawn in one piece
+        if glyf[name].isComposite() or glyf[name].numberOfContours < 2:
+            continue
+        for idx, pts in list(contours(name)):
+            s = shape(pts)
+            if len(s) == len(bowl) and all(abs(p[0] - q[0]) < 12 and abs(p[1] - q[1]) < 12 for p, q in zip(s, bowl)):
+                (l0, l1), (r0, r1) = spans(name, XH / 2)
+                grow_l, grow_r = STEM - (l1 - l0), STEM - (r1 - r0)
+                x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+                move(name, idx, [(x + grow_l * (x1 - x) / (x1 - x0) - grow_r * (x - x0) / (x1 - x0), y) for x, y in pts])
+                done.append(name)
+    print("even bowls:", len(done), *done)
 
 
 # ------------------------------------------------------------- the tables
@@ -1238,6 +1329,8 @@ def main(src, dst):
     global CW_SIGN
     sq = rect(0, 0, 10, 10)   # drawn up the left side first: clockwise
     CW_SIGN = math.copysign(1, area(sq))
+    if TTFont(src)["OS/2"].usWeightClass >= 700:
+        globals().update(BOLD)
     font = Mono(src).build()
     font.save(dst)
     print("wrote", dst)
